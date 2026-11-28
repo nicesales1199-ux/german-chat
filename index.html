@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розмова з Анною</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--text:#1f1d1a;--muted:#6b665e;--acc:#c8402a;--bot:#efeae1;--line:#ddd6c8}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1917;--card:#252320;--text:#f1ede6;--muted:#a29c90;--acc:#e2644d;--bot:#2f2c28;--line:#3a3631}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:16px}h1{font-size:19px;margin:4px 0}.s{color:var(--muted);font-size:14px;margin:0 0 12px}
+.m{max-width:85%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.b{background:var(--bot);border-bottom-left-radius:4px}.u{background:var(--acc);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.r{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0}
+input{flex:1;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+button{font:inherit;padding:12px 14px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button.g{background:var(--bot);color:var(--text)}button:disabled{opacity:.5}
+a{display:block;padding:10px 0;color:var(--text);border-bottom:1px solid var(--line);text-decoration:none}
+</style>
+</head>
+<body><div class="w" id="app"></div>
+<script>
+const app=document.getElementById("app"),topic=+new URLSearchParams(location.search).get("t")||0;
+const el=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
+async function api(body){const r=await fetch("/api/chat",body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.error||"err");return d}
+if(!topic){
+  app.innerHTML='<h1>Розмова з Анною</h1><p class="s">Оберіть тему:</p>';
+  api().then(l=>l.forEach(t=>{const a=document.createElement("a");a.href="?t="+t.id;a.textContent=t.id+". "+t.title+" ("+t.level+")";app.appendChild(a)})).catch(()=>app.append("Помилка завантаження."));
+}else{
+  app.innerHTML='<h1 id="h">Розмова з Анною</h1><p class="s">Відповідайте німецькою. Помилки Анна покаже наприкінці.</p><div id="c"></div><div class="r"><button class="g" id="sp">🔊</button><button class="g" id="mc" hidden>🎤</button><input id="i" placeholder="Antwort schreiben…" autocomplete="off"><button id="ok">OK</button></div><button class="g" id="fin">Завершити та показати помилки</button>';
+  const c=document.getElementById("c"),inp=document.getElementById("i"),ok=document.getElementById("ok"),sp=document.getElementById("sp"),mc=document.getElementById("mc"),fin=document.getElementById("fin");
+  let hist=[],busy=false,speakOn=true,done=false;
+  const add=(cls,t)=>{const d=document.createElement("div");d.className="m "+cls;d.textContent=t;c.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d};
+  const speak=t=>{if(!speakOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,""));u.lang="de-DE";u.rate=.9;speechSynthesis.speak(u)};
+  async function ask(){busy=true;ok.disabled=true;const o=add("b","…");
+    try{const d=await api({topic,messages:hist});o.textContent=d.text;hist.push({role:"assistant",content:d.text});document.getElementById("h").textContent=d.title;if(!done)speak(d.text)}
+    catch(e){o.textContent="Не вдалося отримати відповідь. Спробуйте ще раз."}
+    busy=false;ok.disabled=false}
+  function send(t){t=(t||inp.value).trim();if(!t||busy)return;inp.value="";add("u",t);hist.push({role:"user",content:t});ask()}
+  ok.onclick=()=>send();inp.onkeydown=e=>{if(e.key==="Enter")send()};
+  sp.onclick=()=>{speakOn=!speakOn;sp.textContent=speakOn?"🔊":"🔇";if(!speakOn&&window.speechSynthesis)speechSynthesis.cancel()};
+  fin.onclick=()=>{if(busy||done)return;done=true;fin.hidden=true;hist.push({role:"user",content:"[ЗАВЕРШИТИ]"});ask()};
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){mc.hidden=false;mc.onclick=()=>{if(busy)return;if(window.speechSynthesis)speechSynthesis.cancel();const r=new SR();r.lang="de-DE";r.onresult=e=>send(e.results[0][0].transcript);r.start()}}
+  ask();
+}
+</script></body></html>
