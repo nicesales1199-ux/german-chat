@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Розмова з Анною</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--text:#1f1d1a;--muted:#6b665e;--acc:#c8402a;--bot:rgba(255,255,255,.82);--line:#ddd6c8}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1917;--card:#252320;--text:#f1ede6;--muted:#a29c90;--acc:#e2644d;--bot:rgba(47,44,40,.86);--line:#3a3631}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+#bg{position:fixed;inset:0;z-index:-1}
+.w{max-width:960px;margin:0 auto;padding:12px 16px}h1{font-size:19px;margin:4px 0}.s{color:var(--muted);font-size:14px;margin:0 0 12px}
+.hd{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:6px}.hd .s{margin:0}
+.mn{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:860px){.mn{grid-template-columns:minmax(0,1fr) 310px;align-items:start}#side{position:sticky;top:12px}}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.b{background:var(--bot);border-bottom-left-radius:4px}.u{background:var(--acc);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.uk{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted);font-size:14px;font-style:italic}
+.fb{max-width:100%;background:var(--card);border:2px solid var(--acc);scroll-margin-top:12px}
+.fb::before{content:"Підсумок уроку";display:block;font-weight:700;margin-bottom:6px}
+#side{background:var(--bot);border-radius:14px;padding:10px 12px;backdrop-filter:blur(6px)}
+#side[hidden]{display:none}#side h2{font-size:15px;margin:2px 0 8px}
+.op{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;background:var(--card);color:var(--text);border:1px solid var(--line)}
+.op b{display:block;font-weight:600}.op span{display:block;color:var(--muted);font-size:13px}
+.bar{position:sticky;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.r{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+button{font:inherit;padding:12px 14px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button.g{background:var(--bot);color:var(--text)}button:disabled{opacity:.5}button.on{background:var(--acc);color:#fff}
+#fin{width:100%;margin-top:6px}#st{min-height:1.4em;margin:6px 0 0}
+/* Anna */
+#av{width:min(52vw,210px);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.16));transition:filter .2s}
+#av.listen{filter:drop-shadow(0 0 10px var(--acc))}
+#av .bd{animation:fl 4.5s ease-in-out infinite alternate}
+#av .hd2{transform-box:view-box;transform-origin:100px 175px;animation:sw 6s ease-in-out infinite alternate}
+#av .hr{transform-box:view-box;transform-origin:100px 20px;animation:hr 5s ease-in-out infinite alternate}
+#av .e{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+#av .mo{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
+#av.talk .sm{opacity:0}
+#av.talk .mo{animation:talk .24s ease-in-out infinite alternate}
+#av.talk .hd2{animation:nod .5s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-4px)}}
+@keyframes sw{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes nod{from{transform:rotate(-.8deg) translateY(0)}to{transform:rotate(.8deg) translateY(2px)}}
+@keyframes hr{from{transform:skewX(-1.2deg)}to{transform:skewX(1.2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#av *{animation:none!important}}
+</style>
+</head>
+<body><div id="bg"></div><div class="w" id="app"></div>
+<script>
+const app=document.getElementById("app"),topic=+new URLSearchParams(location.search).get("t")||0;
+async function api(body){const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"err");return d}
+const AVATAR='<svg id="av" viewBox="0 0 200 220" role="img" aria-label="Анна"><g class="bd"><path class="hr" d="M38 120C26 40 68 8 100 8s74 32 62 112c-2 30 6 60 14 92H24c8-32 16-62 14-92Z" fill="#3b2418"/><path d="M50 220c0-36 23-50 50-50s50 14 50 50Z" fill="#c8402a"/><rect x="86" y="148" width="28" height="30" rx="12" fill="#efc2a3"/><path d="M52 98C44 138 46 170 38 204c16-4 26-22 28-62Z" fill="#4a2e1f"/><path d="M148 98c8 40 6 72 14 106-16-4-26-22-28-62Z" fill="#4a2e1f"/><g class="hd2"><ellipse cx="100" cy="102" rx="43" ry="50" fill="#f6d3b8"/><circle cx="56" cy="114" r="3.5" fill="#f2c14e"/><circle cx="144" cy="114" r="3.5" fill="#f2c14e"/><path d="M55 96C54 52 80 36 100 36s46 16 45 60c-8-24-24-36-45-36S63 74 55 96Z" fill="#3b2418"/><path d="M68 86q10-6 20-2M112 84q10-4 20 2" stroke="#3b2418" stroke-width="3" fill="none" stroke-linecap="round"/><g class="e"><ellipse cx="78" cy="99" rx="8" ry="9" fill="#fff"/><circle cx="79" cy="100" r="5.5" fill="#3c6e8f"/><circle cx="79" cy="100" r="2.6" fill="#14202a"/><circle cx="81" cy="97.5" r="1.6" fill="#fff"/></g><g class="e"><ellipse cx="122" cy="99" rx="8" ry="9" fill="#fff"/><circle cx="121" cy="100" r="5.5" fill="#3c6e8f"/><circle cx="121" cy="100" r="2.6" fill="#14202a"/><circle cx="123" cy="97.5" r="1.6" fill="#fff"/></g><path d="M69 93q5-6 14-4M131 93q-5-6-14-4" stroke="#1d120c" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M100 108q-4 10 0 12" stroke="#d9a283" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="68" cy="118" rx="8" ry="5" fill="#f0a08e" opacity=".45"/><ellipse cx="132" cy="118" rx="8" ry="5" fill="#f0a08e" opacity=".45"/><path class="sm" d="M86 127q14 12 28 0" stroke="#b5483f" fill="none" stroke-width="3" stroke-linecap="round"/><ellipse class="mo" cx="100" cy="130" rx="9" ry="6" fill="#8f2f2a"/></g></g></svg>';
+/* Фон уроку: s море, m гори, f пагорби, c місто, l літери */
+const SC="llsfccfmlmsflccfmsclcmsfm";
+const bgEl=()=>document.getElementById("bg");
+function paint(){
+  if(!(topic>=1&&topic<=25))return;
+  const h=(topic*47)%360,h2=(h+30)%360,dk=matchMedia("(prefers-color-scheme:dark)").matches;
+  const a=dk?`hsl(${h},22%,13%)`:`hsl(${h},70%,94%)`,b=dk?`hsl(${h2},24%,9%)`:`hsl(${h2},65%,87%)`;
+  const c1=dk?`hsl(${h},22%,21%)`:`hsl(${h},42%,80%)`,c2=dk?`hsl(${h},22%,27%)`:`hsl(${h},42%,71%)`;
+  const P={
+    s:`<circle cx="620" cy="110" r="46" fill="${c1}"/><path d="M0 220Q100 190 200 220T400 220T600 220T800 220V300H0Z" fill="${c1}"/><path d="M0 255Q100 228 200 255T400 255T600 255T800 255V300H0Z" fill="${c2}"/>`,
+    m:`<path d="M0 300L140 140 250 230 400 90 560 240 680 150 800 300Z" fill="${c1}"/><path d="M0 300L100 220 220 280 380 190 540 290 700 210 800 300Z" fill="${c2}"/>`,
+    f:`<path d="M0 230Q200 140 400 225T800 215V300H0Z" fill="${c1}"/><path d="M0 270Q220 200 450 265T800 255V300H0Z" fill="${c2}"/><circle cx="130" cy="205" r="26" fill="${c2}"/><circle cx="640" cy="200" r="30" fill="${c2}"/>`,
+    c:`<path d="M0 300V210H70V160H130V230H190V120H260V220H320V170H400V240H470V140H540V210H620V100H690V230H760V180H800V300Z" fill="${c1}"/><path d="M0 300V260H90V220H170V270H280V235H380V280H520V240H640V275H740V250H800V300Z" fill="${c2}"/>`,
+    l:["A","B","ä","ö","ü","ß","C","D"].map((x,i)=>`<text x="${40+i*95}" y="${120+(i%3)*55}" font-family="Georgia,serif" font-size="${54+(i%3)*14}" fill="${i%2?c1:c2}" opacity=".6">${x}</text>`).join("")
+  };
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300">${P[SC[topic-1]]}</svg>`;
+  bgEl().style.background=`url("data:image/svg+xml,${encodeURIComponent(svg)}") bottom/100% auto no-repeat,linear-gradient(160deg,${a},${b})`;
+}
+paint();matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paint);
+
+if(!(topic>=1&&topic<=25)){
+  app.innerHTML='<h1>Розмова з Анною</h1><p class="s">Відкрийте урок за посиланням у вашому курсі.</p>';
+}else{
+  app.innerHTML='<div class="hd">'+AVATAR+'<h1 id="h">Розмова з Анною</h1><p class="s">Відповідайте німецькою. Помилки Анна покаже наприкінці.</p></div><div class="mn"><div id="c"></div><div id="side" hidden></div></div><div class="bar"><div class="r"><button class="g" id="sp">🔊</button><button class="g" id="mc" hidden>🎤</button><input id="i" lang="de" placeholder="Введіть або промовте відповідь…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="ok" disabled>OK</button></div><p class="s" id="st" role="status"></p><button class="g" id="fin" hidden>Завершити та показати помилки</button></div>';
+  const $=id=>document.getElementById(id);
+  const c=$("c"),side=$("side"),inp=$("i"),ok=$("ok"),sp=$("sp"),mc=$("mc"),fin=$("fin"),st=$("st"),av=$("av");
+  let hist=[],busy=true,speakOn=true,done=false,listening=false,cur=null,voice=null;
+  const note=t=>{st.textContent=t||""};
+  const toEnd=()=>window.scrollTo({top:document.body.scrollHeight});
+  const add=(cls,t)=>{const d=document.createElement("div");d.className="m "+cls;d.textContent=t;c.appendChild(d);toEnd();return d};
+  function fill(o,de,uk){o.textContent="";const a=document.createElement("div");a.textContent=de;o.appendChild(a);if(uk){const u=document.createElement("div");u.className="uk";u.textContent=uk;o.appendChild(u)}}
+  function opts(list){side.textContent="";const h=document.createElement("h2");h.textContent="Можливі відповіді";side.appendChild(h);
+    (list||[]).forEach(x=>{const b=document.createElement("button");b.className="op";const d=document.createElement("b");d.textContent=x.de;const u=document.createElement("span");u.textContent=x.uk||"";b.append(d,u);b.onclick=()=>{inp.value=x.de;inp.focus()};side.appendChild(b)});
+    side.hidden=!(list&&list.length)}
+
+  /* Озвучення + рух рота Анни */
+  const tts=window.speechSynthesis;
+  const pick=()=>{const v=tts.getVoices();voice=v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))||null};
+  if(tts){pick();tts.onvoiceschanged=pick}
+  const stopTalk=()=>{cur=null;av.classList.remove("talk");if(tts)tts.cancel()};
+  const speak=t=>{
+    if(!speakOn||!tts)return;
+    const clean=t.replace(/\([^)]*\)/g,"").trim();if(!clean)return;
+    tts.cancel();
+    const u=new SpeechSynthesisUtterance(clean);cur=u;u.lang="de-DE";if(voice)u.voice=voice;u.rate=.9;
+    u.onstart=()=>{if(cur===u)av.classList.add("talk")};
+    u.onend=u.onerror=()=>{if(cur===u){cur=null;av.classList.remove("talk")}};
+    tts.speak(u)};
+
+  /* Запит до Анни */
+  function finished(){done=true;fin.hidden=true;side.hidden=true;note("Урок завершено. Наступний урок відкриється у вашому курсі.")}
+  async function ask(){busy=true;ok.disabled=true;side.hidden=true;const o=add("b","…");
+    try{const d=await api({topic,messages:hist});$("h").textContent=d.title;
+      if(d.final||done){hist.push({role:"assistant",content:d.text||d.de||""});o.className="m fb";o.textContent=d.text||d.de||"";finished();o.scrollIntoView({block:"start",behavior:"smooth"})}
+      else{hist.push({role:"assistant",content:d.de});fill(o,d.de,d.uk);opts(d.options);toEnd();speak(d.de)}}
+    catch(e){o.textContent="Не вдалося отримати відповідь. Спробуйте ще раз."}
+    busy=false;ok.disabled=done}
+  function send(t){t=(t||inp.value).trim();if(!t||busy||done)return;inp.value="";note("");add("u",t);hist.push({role:"user",content:t});ask()}
+  ok.onclick=()=>send();inp.onkeydown=e=>{if(e.key==="Enter")send()};
+  sp.onclick=()=>{speakOn=!speakOn;sp.textContent=speakOn?"🔊":"🔇";if(!speakOn)stopTalk()};
+  fin.onclick=()=>{if(busy||done)return;fin.hidden=true;stopTalk();hist.push({role:"user",content:"[ЗАВЕРШИТИ]"});done=true;ask()};
+
+  /* Голосовий ввід */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let rec=null;
+  function ui(on){listening=on;mc.textContent=on?"⏹":"🎤";mc.classList.toggle("on",on);av.classList.toggle("listen",on)}
+  function startRec(){
+    const r=new SR();rec=r;let text="",err="";
+    r.lang="de-DE";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{ui(true);note("Слухаю… говоріть німецькою")};
+    r.onresult=e=>{let t="";for(let k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;text=t;inp.value=t};
+    r.onerror=e=>{err=e.error||"error"};
+    r.onend=()=>{ui(false);
+      if(err==="not-allowed"||err==="service-not-allowed")note("Немає доступу до мікрофона. Дозвольте його в налаштуваннях браузера. На iPhone також увімкніть Siri та диктування.");
+      else if(err==="audio-capture")note("Мікрофон не знайдено.");
+      else if(err==="network")note("Немає зв’язку для розпізнавання мовлення.");
+      else if(!text.trim())note("Не вдалося розпізнати мовлення. Натисніть 🎤 і спробуйте ще раз або напишіть текстом.");
+      else send(text)};
+    try{r.start()}catch(e){ui(false);note("Не вдалося запустити мікрофон. Спробуйте ще раз.")}}
+  if(SR){mc.hidden=false;mc.onclick=()=>{if(listening){rec&&rec.stop();return}if(busy)return;stopTalk();note("");setTimeout(startRec,300)}}
+  else note("Голосовий ввід тут недоступний. Скористайтеся значком мікрофона на клавіатурі телефона або відкрийте сторінку в Chrome чи Safari.");
+
+  /* Старт по кнопці (потрібен для звуку в Safari) */
+  const go=document.createElement("button");go.textContent="Почати розмову";
+  go.onclick=()=>{go.remove();fin.hidden=false;ask()};c.appendChild(go);
+}
+</script></body></html>
